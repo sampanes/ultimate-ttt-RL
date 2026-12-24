@@ -8,6 +8,7 @@ from .neural_net_agent_pg import NeuralNetAgentPG
 from .huge_net_agent import HugeNetAgent
 from .mcts import MCTSAgent
 from .gregory import GregoryAgent
+from .model_paths import LOTTERY_NO_TOUCHY, model_path as resolve_model
 import os
 import glob, re
 
@@ -79,6 +80,7 @@ AGENT_FACTORIES = {
             conv_channels=[64, 128, 256, 256],
             fc_hidden_sizes=[2048, 1024, 1024, 512, 256],
             learning_rate=1e-5,
+            model_dir=resolve_model("lottery", "2048-1024-1024-512-256-81"),
             label="lottery"
         ),
         model_path=""
@@ -88,9 +90,10 @@ AGENT_FACTORIES = {
             conv_channels=[512] * 135,
             fc_hidden_sizes=[4096, 3072, 2048, 1024, 512, 256],
             learning_rate=1e-5,
+            model_dir=os.path.dirname(resolve_model(*LOTTERY_NO_TOUCHY)),
             label="lottery"
         ),
-        model_path=r"models\lottery\4096-3072-2048-1024-512-256-81\several_weeks_no_touchy.pt"
+        model_path=resolve_model(*LOTTERY_NO_TOUCHY)
     ),
     "pg_best": lambda: NeuralNetAgentPG(
         cfg=ModelConfigCNN(
@@ -113,9 +116,10 @@ AGENT_FACTORIES = {
                 conv_channels=[512] * 135,
                 fc_hidden_sizes=[4096, 3072, 2048, 1024, 512, 256],
                 learning_rate=1e-5,
+                model_dir=os.path.dirname(resolve_model(*LOTTERY_NO_TOUCHY)),
                 label="lottery"
             ),
-            model_path=r"models\lottery\4096-3072-2048-1024-512-256-81\several_weeks_no_touchy.pt"
+            model_path=resolve_model(*LOTTERY_NO_TOUCHY)
         ),
         n_sims=100,
     ),

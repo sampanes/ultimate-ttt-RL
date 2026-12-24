@@ -63,6 +63,7 @@ from agents.agent_base import (
     board_to_tensor_from_gamestate,
 )
 from agents.mcts import MCTSAgent
+from agents.model_paths import LOTTERY_NO_TOUCHY, model_path
 from agents.neural_net_agent_2 import ConfigurableNN
 from agents.neural_net_agent_3 import ConvNet
 from agents.neural_net_agent_pg import NeuralNetAgentPG
@@ -97,13 +98,7 @@ ANCHOR_ALIASES = {
 }
 
 ANCHOR_CHECKPOINTS = {
-    "lottery_no_touchy": (
-        REPO_ROOT
-        / "models"
-        / "lottery"
-        / "4096-3072-2048-1024-512-256-81"
-        / "several_weeks_no_touchy.pt"
-    ),
+    "lottery_no_touchy": REPO_ROOT / model_path(*LOTTERY_NO_TOUCHY),
     "nn_big_8": (
         REPO_ROOT
         / "models"

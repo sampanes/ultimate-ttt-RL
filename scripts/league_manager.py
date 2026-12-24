@@ -14,6 +14,7 @@ from agents.random_agent import RandomAgent
 from agents.neural_net_agent_pg import NeuralNetAgentPG
 from agents.neural_net_agent_3 import NeuralNetAgent3
 from agents.agent_base import ModelConfigCNN
+from agents.model_paths import LOTTERY_NO_TOUCHY, model_path
 from agents.deterministics import (
     FirstAvailableAgent,
     LastAvailableAgent,
@@ -193,7 +194,7 @@ class LeagueManager:
 
     def _load_lottery(self):
         """Load the lottery_no_touchy agent once at init; return None if unavailable."""
-        path = "models/lottery/4096-3072-2048-1024-512-256-81/several_weeks_no_touchy.pt"
+        path = model_path(*LOTTERY_NO_TOUCHY)
         if not os.path.isfile(path):
             return None
         try:
@@ -201,7 +202,7 @@ class LeagueManager:
                 conv_channels=[512] * 135,
                 fc_hidden_sizes=[4096, 3072, 2048, 1024, 512, 256],
                 label="lottery",
-                model_dir="models/lottery/4096-3072-2048-1024-512-256-81",
+                model_dir=os.path.dirname(path),
             )
             with contextlib.redirect_stdout(io.StringIO()):
                 agent = NeuralNetAgent3(cfg=cfg, model_path=path)
