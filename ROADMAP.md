@@ -101,7 +101,8 @@ the distillation step between them is exactly where the known penalty lives, so
 the product gets its own gate.
 
 1. `expert_iter --generate_only` -> a corpus from the promoted teacher.
-2. `scripts/train_student_offline.py` -> a 172k `squeeze` student.
+2. `scripts/train_student_offline.py` -> a 172k `squeeze` student, or the size
+   picked by milestone S3.
 3. `scripts/pocket_challenge.py` -> the raw-net screen: 300-game h2h against
    the incumbent pocket, plus the gene-pool-independent alpha-beta rulers.
 4. `tools/arena_1s.py` -> **the deciding measurement**: the complete agent, the
@@ -124,6 +125,48 @@ the product gets its own gate.
 
 Milestone 4 is the one that matters. Milestones 1-3 can all pass while the
 product stands still.
+
+### Size track: the smallest model that does not lose (added 2026-12-25)
+
+The product goal is the smallest network that still gives the best 1-second
+agent. This track asks how small; milestones 1-5 ask how strong. It runs first
+because it is contained and reuses the existing gen-22 corpus.
+
+| # | milestone | done when |
+|---|---|---|
+| S1 | the sweep is ready | `squeeze` variants near 100k, 50k and 25k parameters exist, and a short smoke run trains, loads and plays each one |
+| S2 | the students are trained | all three, plus a 172k control, trained on `corpus_gen22` with one recipe and the same seeds |
+| S3 | the smallest acceptable size is known | each size has played the 172k pocket at equal clock, and the rule below has picked one |
+| S4 | the winning size gets the better teacher | milestone 3 is run at that size, then judged by milestone 4 |
+
+**The rule, fixed before any match:** a size is acceptable if the lower end of
+its 95% interval against the 172k pocket is above 0.45. The smallest acceptable
+size wins. An interval that straddles 0.45 is unresolved, not a tie. Set the
+game count for that margin before the first match; 240 games gave an interval of
+about +/-0.05, which is too wide unless the smaller network is actually ahead.
+
+**The judge** is `tools/arena_1s.py`: the complete agent, search on, equal wall
+clock, one match at a time. Also play `anchor_C` as the fixed reference.
+`gregory(d4)` is saturated against the complete agent and cannot rank sizes.
+
+**The prediction:** little extra search. The 39x cut from 6.77M to 172k bought
+only 1.24x more simulations, so the expected gain is download size, and possibly
+speed on slow devices, which this match does not measure. It is wrong if a
+smaller network wins outright at equal clock.
+
+### What the population arena is for
+
+`arena/train_arena.py` (many agents, ELO, retirement) is a different thing from
+the `tools/arena_1s.py` match runner. It supplied the gen-0 teacher, but it is
+not the route to better teachers or students now: its agents learn from game
+outcomes without search, its ELO is closed-loop, and it selects raw networks
+while the product is network + search.
+
+- **Teachers** come from expert iteration. **Students** come from distillation.
+  **Equal-clock matches** judge both.
+- **Open experiment, not scheduled:** use varied arena agents as sparring
+  partners in teacher training, to expose styles self-play does not produce.
+  Not before milestone 2, and as its own run segment.
 
 ---
 
